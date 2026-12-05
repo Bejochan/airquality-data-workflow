@@ -143,8 +143,7 @@ def load_star_schema(processed_df=None, db_path=DUCKDB_PATH):
 
         # 5. Run Data Warehouse integrity assertions
         dup_check = con.execute(
-            "SELECT COUNT(*) - COUNT(DISTINCT fact_id) "
-            "FROM fact_air_quality_hourly"
+            "SELECT COUNT(*) - COUNT(DISTINCT fact_id) FROM fact_air_quality_hourly"
         ).fetchone()[0]
         null_check = con.execute(
             "SELECT COUNT(*) FROM fact_air_quality_hourly "

@@ -37,9 +37,7 @@ def send_alert(message, severity="CRITICAL", metadata=None):
         )
     }
     discord_payload = {
-        "content": (
-            f"**[{severity}] AIR QUALITY ALERT**\n{message}\nTime: {timestamp}"
-        )
+        "content": (f"**[{severity}] AIR QUALITY ALERT**\n{message}\nTime: {timestamp}")
     }
 
     delivery = {

@@ -108,7 +108,8 @@ with tab1:
     st.dataframe(city_agg, use_container_width=True)
 
     daily_trend = (
-        filtered.groupby(["full_date", "city_name"], as_index=False)["pm2_5"].mean()
+        filtered.groupby(["full_date", "city_name"], as_index=False)["pm2_5"]
+        .mean()
         .pivot(index="full_date", columns="city_name", values="pm2_5")
     )
     st.line_chart(daily_trend)

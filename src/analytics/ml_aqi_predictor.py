@@ -190,9 +190,7 @@ def run_ml_analytics(db_path=DUCKDB_PATH, write_outputs=True):
             },
         }
         if write_outputs:
-            ML_RESULTS_JSON.write_text(
-                json.dumps(summary, indent=2), encoding="utf-8"
-            )
+            ML_RESULTS_JSON.write_text(json.dumps(summary, indent=2), encoding="utf-8")
         return summary
     finally:
         con.close()

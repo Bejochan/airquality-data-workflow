@@ -45,9 +45,7 @@ def task_validate_contract(**context):
         Variable.get("simulate_failure", default_var=default_fail).lower() == "true"
     )
     if sim_fail:
-        raise ValueError(
-            "SIMULATED FAILURE: Validasi kontrak data sengaja digagalkan!"
-        )
+        raise ValueError("SIMULATED FAILURE: Validasi kontrak data sengaja digagalkan!")
 
     inject_probes = (
         Variable.get("inject_dq_probes", default_var="false").lower() == "true"

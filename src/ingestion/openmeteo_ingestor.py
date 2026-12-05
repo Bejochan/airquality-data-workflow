@@ -44,9 +44,7 @@ def build_date_chunks(start_str, end_str, chunk_days=CHUNK_DAYS):
     return chunks
 
 
-def fetch_with_retry(
-    session, url, params, max_retries=4, timeout=20, backoff_base=1.0
-):
+def fetch_with_retry(session, url, params, max_retries=4, timeout=20, backoff_base=1.0):
     """Melakukan HTTP GET dengan penanganan rate-limit (429), timeout, dan backoff."""
     last_error = None
     for attempt in range(max_retries):
@@ -54,9 +52,7 @@ def fetch_with_retry(
             response = session.get(url, params=params, timeout=timeout)
             if response.status_code == 429:
                 default_wait = backoff_base * (2**attempt)
-                retry_after = float(
-                    response.headers.get("Retry-After", default_wait)
-                )
+                retry_after = float(response.headers.get("Retry-After", default_wait))
                 logger.warning("Rate limited (429); sleep %.2fs.", retry_after)
                 time.sleep(retry_after)
                 continue

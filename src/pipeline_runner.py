@@ -97,9 +97,7 @@ def run_pipeline(
         logger.info("[STAGE 2/6] Validation & Quarantine Gate")
         env_fail = os.getenv("SIMULATE_FAILURE", "false").lower() == "true"
         if simulate_failure or env_fail:
-            raise ValueError(
-                "SIMULATED FAILURE: Data quality gate sengaja digagalkan!"
-            )
+            raise ValueError("SIMULATED FAILURE: Data quality gate sengaja digagalkan!")
 
         valid_df, _, q_summary = validate_and_quarantine(
             inject_probe_anomalies=inject_probes
