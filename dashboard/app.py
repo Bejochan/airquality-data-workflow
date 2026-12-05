@@ -154,7 +154,9 @@ with tab3:
         if not q_df.empty:
             st.dataframe(q_df, use_container_width=True)
         else:
-            st.info("Tidak ada baris invalid pada run normal; uji dengan --inject-probes.")
+            st.info(
+                "Tidak ada baris invalid pada run normal; uji dengan --inject-probes."
+            )
 
     if bench:
         st.markdown("**Benchmark Transformasi: Pandas vs Polars**")
