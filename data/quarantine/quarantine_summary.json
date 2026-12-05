@@ -1,0 +1,13 @@
+{
+  "validated_at_utc": "2026-12-05T12:29:00.284253+00:00",
+  "total_merged_records": 10923,
+  "valid_records": 10920,
+  "quarantined_records": 3,
+  "duplicate_dropped": 1,
+  "quarantine_rate_pct": 0.027,
+  "sample_rejection_reasons": {
+    "observation_time: Value error, Invalid isoformat string: '2026-11-30T23:00-BAD1'; pm10: Input should be greater than or equal to 0": 1,
+    "city_id: Value error, Unknown city_id: UNKNOWN": 1,
+    "Duplicate composite key (city_id, observation_time)": 1
+  }
+}

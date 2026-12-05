@@ -1,0 +1,8 @@
+{
+  "benchmark_rows": 109200,
+  "repeats": 3,
+  "pandas_eager_ms": 27.91,
+  "polars_eager_ms": 4.6,
+  "polars_lazy_ms": 2.37,
+  "speedup_polars_lazy_vs_pandas": 11.78
+}

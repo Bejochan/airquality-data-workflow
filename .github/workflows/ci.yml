@@ -1,0 +1,67 @@
+name: CI-AirQuality-Workflow
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "docs/**"
+      - "reports/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: airquality-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-test:
+    name: Format, Lint, Unit & Data Quality Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install runtime & development tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Black formatting check
+        run: black --check .
+
+      - name: Flake8 linting check
+        run: flake8 .
+
+      - name: Run unit, data quality, and DAG integrity tests
+        run: pytest tests/ -v
+
+  deploy-smoke-check:
+    name: Reproducible Docker Build & Pipeline Verification
+    needs: validate-and-test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout validated commit
+        uses: actions/checkout@v4
+
+      - name: Validate Docker Compose & Dockerfile build
+        run: |
+          docker compose config -q
+          docker build -t airquality-pipeline:ci-check .
+          docker run --rm airquality-pipeline:ci-check python -m src.pipeline_runner --sample-mode
+

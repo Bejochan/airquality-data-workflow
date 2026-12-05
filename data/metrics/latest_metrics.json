@@ -1,0 +1,31 @@
+{
+  "run_id": "manual__20261205T122859Z",
+  "status": "SUCCESS",
+  "measured_at_utc": "2026-12-05T12:29:05.403234+00:00",
+  "execution_duration_seconds": 5.521,
+  "duration_threshold_seconds": 300.0,
+  "duration_alert": false,
+  "quarantine_rate_pct": 0.027,
+  "quarantine_threshold_pct": 5.0,
+  "quarantine_alert": false,
+  "historical_health": {
+    "total_runs": 4,
+    "failed_runs": 1,
+    "failure_rate_pct": 25.0
+  },
+  "ingest_summary": {
+    "mode": "api_live",
+    "start_date": "2026-09-01",
+    "end_date": "2026-11-30",
+    "aq_rows_added": 0,
+    "weather_rows_added": 0,
+    "total_aq_rows": 10920,
+    "total_weather_rows": 10920,
+    "windows_fetched": 0,
+    "windows_skipped_watermark": 35
+  },
+  "warehouse_rows": 10920,
+  "benchmark_speedup": 11.78,
+  "ml_r2": 0.9408,
+  "anomalies_detected": 273
+}

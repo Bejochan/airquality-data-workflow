@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.DS_Store
+.env
+logs/
+data/raw/*.parquet
+data/processed/*.parquet
+data/quarantine/*.parquet
+data/warehouse/*.duckdb*
+!data/sample/*
+

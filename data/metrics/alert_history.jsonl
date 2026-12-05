@@ -1,0 +1,1 @@
+{"timestamp_utc": "2026-12-05T12:25:39.901369+00:00", "severity": "CRITICAL", "message": "Pipeline run `manual__20261205T122539Z` FAILED pada tahap eksekusi.\nError: `SIMULATED FAILURE: Data quality gate sengaja digagalkan!`", "delivery": {"slack": false, "discord": false}, "metadata": {"run_id": "manual__20261205T122539Z", "event": "pipeline_failure"}}

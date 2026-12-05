@@ -1,0 +1,163 @@
+{
+  "evaluated_at_utc": "2026-12-05T12:29:03.921045+00:00",
+  "train_rows": 8730,
+  "test_rows": 2185,
+  "cutoff_time": "2026-11-12 18:00:00",
+  "baseline_persistence": {
+    "mae": 7.043,
+    "rmse": 12.329
+  },
+  "random_forest_regressor": {
+    "mae": 5.313,
+    "rmse": 8.666,
+    "r2": 0.9408
+  },
+  "feature_importances": [
+    {
+      "feature": "pm2_5",
+      "importance": 0.7751
+    },
+    {
+      "feature": "pm10",
+      "importance": 0.1489
+    },
+    {
+      "feature": "hour_of_day",
+      "importance": 0.0237
+    },
+    {
+      "feature": "nitrogen_dioxide",
+      "importance": 0.0143
+    },
+    {
+      "feature": "pm2_5_lag_1h",
+      "importance": 0.0108
+    },
+    {
+      "feature": "pm2_5_rolling_6h",
+      "importance": 0.0073
+    },
+    {
+      "feature": "relative_humidity_2m",
+      "importance": 0.0049
+    },
+    {
+      "feature": "ozone",
+      "importance": 0.0045
+    },
+    {
+      "feature": "temperature_2m",
+      "importance": 0.004
+    },
+    {
+      "feature": "carbon_monoxide",
+      "importance": 0.0034
+    },
+    {
+      "feature": "wind_speed_10m",
+      "importance": 0.0024
+    },
+    {
+      "feature": "precipitation",
+      "importance": 0.0006
+    }
+  ],
+  "anomaly_detection": {
+    "algorithm": "IsolationForest(contamination=0.025)",
+    "total_rows_scored": 10920,
+    "anomalies_detected": 273,
+    "anomaly_pct": 2.5,
+    "top_anomalies": [
+      {
+        "city_name": "Jakarta",
+        "observation_time": "2026-10-13 06:00:00",
+        "pm2_5": 252.4,
+        "pm10": 253.3,
+        "us_aqi": 222.0,
+        "wind_speed_10m": 3.6,
+        "anomaly_score": -0.03983
+      },
+      {
+        "city_name": "Jakarta",
+        "observation_time": "2026-10-13 01:00:00",
+        "pm2_5": 247.7,
+        "pm10": 251.5,
+        "us_aqi": 198.0,
+        "wind_speed_10m": 1.9,
+        "anomaly_score": -0.05453
+      },
+      {
+        "city_name": "Jakarta",
+        "observation_time": "2026-10-13 00:00:00",
+        "pm2_5": 247.7,
+        "pm10": 250.5,
+        "us_aqi": 193.0,
+        "wind_speed_10m": 2.6,
+        "anomaly_score": -0.06041
+      },
+      {
+        "city_name": "Jakarta",
+        "observation_time": "2026-10-16 03:00:00",
+        "pm2_5": 244.0,
+        "pm10": 246.8,
+        "us_aqi": 201.0,
+        "wind_speed_10m": 4.1,
+        "anomaly_score": -0.02316
+      },
+      {
+        "city_name": "Jakarta",
+        "observation_time": "2026-10-16 04:00:00",
+        "pm2_5": 242.1,
+        "pm10": 244.9,
+        "us_aqi": 202.0,
+        "wind_speed_10m": 4.1,
+        "anomaly_score": -0.02136
+      },
+      {
+        "city_name": "Jakarta",
+        "observation_time": "2026-10-13 02:00:00",
+        "pm2_5": 242.1,
+        "pm10": 244.0,
+        "us_aqi": 203.0,
+        "wind_speed_10m": 0.8,
+        "anomaly_score": -0.06904
+      },
+      {
+        "city_name": "Bandung",
+        "observation_time": "2026-10-08 23:00:00",
+        "pm2_5": 241.2,
+        "pm10": 243.1,
+        "us_aqi": 183.0,
+        "wind_speed_10m": 4.8,
+        "anomaly_score": -0.04556
+      },
+      {
+        "city_name": "Jakarta",
+        "observation_time": "2026-10-12 23:00:00",
+        "pm2_5": 238.4,
+        "pm10": 240.3,
+        "us_aqi": 189.0,
+        "wind_speed_10m": 4.2,
+        "anomaly_score": -0.06275
+      },
+      {
+        "city_name": "Jakarta",
+        "observation_time": "2026-10-16 02:00:00",
+        "pm2_5": 238.0,
+        "pm10": 242.1,
+        "us_aqi": 200.0,
+        "wind_speed_10m": 3.0,
+        "anomaly_score": -0.03128
+      },
+      {
+        "city_name": "Jakarta",
+        "observation_time": "2026-10-13 05:00:00",
+        "pm2_5": 237.5,
+        "pm10": 238.4,
+        "us_aqi": 218.0,
+        "wind_speed_10m": 4.5,
+        "anomaly_score": -0.02285
+      }
+    ]
+  }
+}
