@@ -127,7 +127,7 @@ with DAG(
         "on_failure_callback": task_failure_callback,
         "on_retry_callback": task_retry_callback,
     },
-    tags=["final-project", "airquality", "duckdb", "ml"],
+    tags=["data-engineering", "airquality", "duckdb", "ml"],
 ) as dag:
     t1_extract = PythonOperator(
         task_id="extract_openmeteo_api", python_callable=task_extract_openmeteo

@@ -12,3 +12,10 @@ exclude = '''
 )/
 '''
 
+[tool.pyrefly]
+ignore-missing-imports = [
+    "airflow",
+    "airflow.*",
+]
+
+

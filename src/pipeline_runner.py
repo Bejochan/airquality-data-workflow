@@ -6,6 +6,7 @@ import json
 import logging
 import os
 from datetime import datetime, timezone
+from pathlib import Path
 
 from src.analytics.eda_and_visualizations import generate_analytics_visualizations
 from src.analytics.ml_aqi_predictor import run_ml_analytics
@@ -13,6 +14,7 @@ from src.common.config import (
     DURATION_THRESHOLD_SECONDS,
     LATEST_METRICS_JSON,
     LINEAGE_FILE,
+    PROJECT_ROOT,
     QUARANTINE_THRESHOLD_PCT,
     RUN_HISTORY_CSV,
     ensure_directories,
@@ -31,6 +33,14 @@ logging.basicConfig(
     format="[%(asctime)s] [%(levelname)s] %(message)s",
 )
 logger = logging.getLogger("airquality_pipeline")
+
+
+def _to_repo_rel_path(path_value):
+    """Mengubah path absolut lokal menjadi path relatif POSIX terhadap root repo."""
+    try:
+        return Path(path_value).resolve().relative_to(PROJECT_ROOT.resolve()).as_posix()
+    except ValueError:
+        return str(path_value)
 
 
 def _append_run_history(run_id, status, duration_s, total_rows, quarantine_rows):
@@ -179,8 +189,8 @@ def run_pipeline(
                 "metrics/ml_evaluation.json & reports/figures/*.png",
             ],
             "outputs_generated": {
-                "warehouse": dw_stats["db_path"],
-                "charts": chart_paths,
+                "warehouse": _to_repo_rel_path(dw_stats["db_path"]),
+                "charts": [_to_repo_rel_path(p) for p in chart_paths],
                 "impact_report": impact,
             },
         }
