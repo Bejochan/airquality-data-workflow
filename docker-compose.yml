@@ -99,6 +99,8 @@ services:
     environment:
       PYTHONPATH: /app
     volumes:
+      - ./dashboard:/app/dashboard
+      - ./.streamlit:/app/.streamlit
       - ./data:/app/data
       - ./reports:/app/reports
       - ./sql:/app/sql
