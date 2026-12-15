@@ -98,6 +98,7 @@ services:
     volumes:
       - ./dashboard:/app/dashboard
       - ./.streamlit:/app/.streamlit
+      - ./src:/app/src
       - ./data:/app/data
       - ./reports:/app/reports
       - ./sql:/app/sql

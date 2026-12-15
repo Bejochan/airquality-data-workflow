@@ -1,6 +1,5 @@
 """Apache Airflow DAG Orkestrasi Pipeline End-to-End Kualitas Udara & Cuaca."""
 
-import json
 import os
 from datetime import datetime, timedelta, timezone
 
@@ -11,17 +10,13 @@ from airflow.utils.dates import days_ago
 
 from src.analytics.eda_and_visualizations import generate_analytics_visualizations
 from src.analytics.ml_aqi_predictor import run_ml_analytics
-from src.common.config import (
-    LATEST_METRICS_JSON,
-    LINEAGE_FILE,
-    QUARANTINE_THRESHOLD_PCT,
-)
 from src.common.notifications import (
     dag_failure_callback,
     send_alert,
     task_failure_callback,
     task_retry_callback,
 )
+from src.common.telemetry import write_run_telemetry
 from src.ingestion.openmeteo_ingestor import ingest_openmeteo_data
 from src.modeling.warehouse_loader import load_star_schema
 from src.transformation.transform_weather_aq import (
@@ -74,7 +69,12 @@ def task_load_duckdb(**context):
 def task_ml_and_visuals(**context):
     ml_summary = run_ml_analytics()
     charts = generate_analytics_visualizations()
-    return {"ml_r2": ml_summary["random_forest_regressor"]["r2"], "charts": charts}
+    return {
+        "ml_r2": ml_summary["random_forest_regressor"]["r2"],
+        "anomalies_detected": ml_summary["anomaly_detection"]["anomalies_detected"],
+        "ml_stats": ml_summary,
+        "charts": charts,
+    }
 
 
 def task_evaluate_sla(**context):
@@ -82,31 +82,31 @@ def task_evaluate_sla(**context):
     started_iso = ti.xcom_pull(
         task_ids="extract_openmeteo_api", key="pipeline_started_at"
     )
+    ingest_stats = ti.xcom_pull(task_ids="extract_openmeteo_api") or None
     q_summary = ti.xcom_pull(task_ids="validate_data_contract") or {}
+    transform_res = ti.xcom_pull(task_ids="transform_and_feature_engineering") or {}
     dw_stats = ti.xcom_pull(task_ids="load_duckdb_star_schema") or {}
+    ml_res = ti.xcom_pull(task_ids="train_ml_and_detect_anomalies") or {}
 
     end_dt = datetime.now(timezone.utc)
     start_dt = datetime.fromisoformat(started_iso) if started_iso else end_dt
     duration_s = round((end_dt - start_dt).total_seconds(), 2)
-    q_rate = q_summary.get("quarantine_rate_pct", 0.0)
 
-    metrics = {
-        "dag_id": context["dag"].dag_id,
-        "run_id": ti.run_id,
-        "measured_at_utc": end_dt.isoformat(),
-        "execution_duration_seconds": duration_s,
-        "quarantine_rate_pct": q_rate,
-        "warehouse_rows": dw_stats.get("fact_rows", 0),
-        "quarantine_alert": q_rate > QUARANTINE_THRESHOLD_PCT,
-    }
-    LATEST_METRICS_JSON.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
-    lineage_payload = {
-        "run_id": ti.run_id,
-        "dag_id": context["dag"].dag_id,
-        "updated_utc": end_dt.isoformat(),
-    }
-    LINEAGE_FILE.write_text(json.dumps(lineage_payload, indent=2), encoding="utf-8")
-    if metrics["quarantine_alert"]:
+    metrics, _ = write_run_telemetry(
+        run_id=ti.run_id,
+        duration_s=duration_s,
+        q_summary=q_summary,
+        dw_stats=dw_stats,
+        ingest_stats=ingest_stats,
+        bench_stats=transform_res.get("benchmark"),
+        ml_stats=ml_res.get("ml_stats"),
+        chart_paths=ml_res.get("charts"),
+        impact_report=transform_res.get("impact"),
+        dag_id=context["dag"].dag_id,
+        ended_dt=end_dt,
+    )
+    if metrics["quarantine_alert"] or metrics["duration_alert"]:
+        q_rate = metrics["quarantine_rate_pct"]
         send_alert(f"Quarantine threshold exceeded ({q_rate}%)", severity="WARNING")
     return metrics
 

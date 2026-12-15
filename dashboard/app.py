@@ -26,6 +26,10 @@ from src.common.config import (  # noqa: E402
     QUARANTINE_SUMMARY_JSON,
     RUN_HISTORY_CSV,
 )
+from src.common.telemetry import (  # noqa: E402
+    PIPELINE_FLOW,
+    compute_failure_rate,
+)
 
 ACCENT_TEAL = "#0F766E"
 NEUTRAL_SLATE = "#64748B"
@@ -161,6 +165,23 @@ def _render_status_badge(status_text):
     else:
         cls = "status-err"
     return f'<span class="status-badge {cls}">{upper}</span>'
+
+
+def _resolve_pipeline_status(metrics):
+    if metrics.get("status"):
+        return str(metrics["status"]).upper()
+    if metrics.get("quarantine_alert") or metrics.get("duration_alert"):
+        return "WARNING"
+    if metrics.get("warehouse_rows", 0) > 0:
+        return "SUCCESS"
+    return "-"
+
+
+def _resolve_historical_health(metrics):
+    hist = metrics.get("historical_health")
+    if isinstance(hist, dict) and hist:
+        return hist
+    return compute_failure_rate()
 
 
 def _render_eda_tab(df_fact):
@@ -620,7 +641,7 @@ def _render_quality_tab(q_summary, impact, bench):
 
 def _render_health_tab(metrics, lineage):
     st.header("Observabilitas Pipeline, SLA, Histori Run & Lineage")
-    status_val = metrics.get("status", "-")
+    status_val = _resolve_pipeline_status(metrics)
     st.markdown(
         f"Status Eksekusi Terakhir: {_render_status_badge(status_val)} "
         f"&nbsp; | &nbsp; **Run ID:** `{metrics.get('run_id', '-')}`",
@@ -630,17 +651,18 @@ def _render_health_tab(metrics, lineage):
     s1, s2, s3, s4 = st.columns(4)
     dur = metrics.get("execution_duration_seconds", 0)
     sla = metrics.get("duration_threshold_seconds", 300.0)
-    hist = metrics.get("historical_health", {})
+    hist = _resolve_historical_health(metrics)
     s1.metric("Durasi Terakhir", f"{dur} dtk (SLA < {sla:.0f} dtk)")
     s2.metric("Baris Warehouse", f"{metrics.get('warehouse_rows', 0):,}")
     s3.metric("Total Run Tercatat", f"{hist.get('total_runs', 0)}")
     s4.metric("Failure Rate Histori", f"{hist.get('failure_rate_pct', 0)}%")
 
-    if lineage:
+    flow_items = lineage.get("pipeline_flow") or PIPELINE_FLOW
+    if flow_items:
         st.markdown("**Alur Data Lineage End-to-End**")
         flow_rows = [
             {"Urutan": idx + 1, "Tahap & Artefak": item}
-            for idx, item in enumerate(lineage.get("pipeline_flow", []))
+            for idx, item in enumerate(flow_items)
         ]
         st.dataframe(pd.DataFrame(flow_rows), width="stretch", hide_index=True)
 
@@ -709,7 +731,7 @@ def main():
     ingest_info = metrics.get("ingest_summary", {})
     period_start = ingest_info.get("start_date", "2026-09-01")
     period_end = ingest_info.get("end_date", "2026-11-30")
-    badge_html = _render_status_badge(metrics.get("status", "-"))
+    badge_html = _render_status_badge(_resolve_pipeline_status(metrics))
     st.markdown(
         f"""
         <div class="context-strip">
