@@ -117,3 +117,19 @@ def ensure_directories():
         FIGURES_DIR,
     ):
         folder.mkdir(parents=True, exist_ok=True)
+
+
+def load_local_env(env_path=None):
+    """Memuat pasangan KEY=VALUE dari .env lokal bila belum terpasang di env."""
+    target = Path(env_path or (PROJECT_ROOT / ".env"))
+    if not target.exists():
+        return
+    for raw_line in target.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        key = key.strip()
+        val = val.strip().strip('"').strip("'")
+        if key and val and not os.environ.get(key):
+            os.environ[key] = val

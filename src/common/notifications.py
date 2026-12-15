@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 
 import requests
 
-from src.common.config import ALERT_LOG_JSONL, METRICS_DIR
+from src.common.config import ALERT_LOG_JSONL, METRICS_DIR, load_local_env
 
 logger = logging.getLogger(__name__)
 
@@ -29,6 +29,7 @@ def _send_webhook(url, payload, channel_name):
 
 def send_alert(message, severity="CRITICAL", metadata=None):
     """Membentuk payload Slack/Discord, mencatat JSONL lokal, dan kirim webhook."""
+    load_local_env()
     timestamp = datetime.now(timezone.utc).isoformat()
     slack_payload = {
         "text": (
