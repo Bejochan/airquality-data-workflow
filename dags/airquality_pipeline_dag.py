@@ -52,7 +52,9 @@ def task_validate_contract(**context):
 def task_transform_polars(**context):
     q_summary = context["ti"].xcom_pull(task_ids="validate_data_contract") or {}
 
-    valid_df, _, _ = validate_and_quarantine(inject_probe_anomalies=False)
+    valid_df, _, _ = validate_and_quarantine(
+        inject_probe_anomalies=False, write_outputs=False
+    )
     processed_df, impact = transform_airquality_data(
         valid_df,
         raw_joined_count=q_summary.get("total_merged_records", len(valid_df)),
