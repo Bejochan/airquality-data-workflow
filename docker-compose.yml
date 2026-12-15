@@ -31,6 +31,7 @@ services:
       AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
       AIRFLOW__LOGGING__LOGGING_LEVEL: INFO
       AIRFLOW__SCHEDULER__DAG_DIR_LIST_INTERVAL: "15"
+      AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_SECRET_KEY:-airquality-local-airflow-session-key}
       PYTHONPATH: /opt/airflow:/opt/airflow/dags:/opt/airflow/src
       AIRFLOW_UID: ${AIRFLOW_UID:-50000}
       SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
